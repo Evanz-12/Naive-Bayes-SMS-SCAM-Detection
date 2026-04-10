@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>About · SMS Guard</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --indigo: #5b5bd6; --violet: #8b5cf6; --green: #10b981; --red: #ef4444;
+      --text: #1c1c2e; --muted: #64748b;
+      --glass: rgba(255,255,255,0.55); --glass-border: rgba(255,255,255,0.75);
+    }
+    body { font-family: 'Outfit', sans-serif; background: #f5f3ff; color: var(--text); min-height: 100vh; overflow-x: hidden; }
+    .bg-mesh { position:fixed; inset:0; z-index:0; pointer-events:none; background: radial-gradient(ellipse 80% 60% at 15% -10%, rgba(139,92,246,0.22) 0%, transparent 60%), radial-gradient(ellipse 60% 50% at 85% 10%, rgba(56,189,248,0.18) 0%, transparent 55%), radial-gradient(ellipse 70% 60% at 50% 100%, rgba(91,91,214,0.15) 0%, transparent 60%), #f5f3ff; }
+    .orb { position:fixed; border-radius:50%; filter:blur(70px); opacity:0.45; pointer-events:none; animation:drift 12s ease-in-out infinite alternate; }
+    .orb-1 { width:500px; height:500px; background:radial-gradient(circle,rgba(139,92,246,0.3),transparent 70%); top:-120px; left:-100px; animation-duration:14s; }
+    .orb-2 { width:350px; height:350px; background:radial-gradient(circle,rgba(56,189,248,0.25),transparent 70%); top:10%; right:-80px; animation-duration:10s; animation-delay:-4s; }
+    @keyframes drift { from{transform:translate(0,0) scale(1)} to{transform:translate(25px,18px) scale(1.04)} }
+    .glass { background:var(--glass); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); border:1px solid var(--glass-border); box-shadow:0 4px 24px rgba(91,91,214,0.08),inset 0 1px 0 rgba(255,255,255,0.6); }
+    .wrapper { position:relative; z-index:1; }
+
+    nav { position:sticky; top:16px; z-index:100; max-width:1100px; margin:16px auto 0; padding:0 20px; }
+    .nav-inner { display:flex; align-items:center; justify-content:space-between; padding:14px 24px; border-radius:18px; }
+    .nav-logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
+    .nav-logo-icon { width:38px; height:38px; background:linear-gradient(135deg,var(--indigo),var(--violet)); border-radius:10px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(91,91,214,0.35); }
+    .nav-logo-icon svg { width:20px; height:20px; stroke:white; stroke-width:2; }
+    .nav-logo-text { font-family:'DM Serif Display',serif; font-size:20px; color:var(--text); }
+    .nav-logo-sub { font-size:10px; color:var(--muted); letter-spacing:1.5px; text-transform:uppercase; display:block; margin-top:-2px; }
+    .nav-links { display:flex; gap:4px; }
+    .nav-links a { display:flex; align-items:center; gap:6px; padding:8px 16px; border-radius:10px; font-size:14px; font-weight:500; color:var(--muted); text-decoration:none; transition:all 0.2s; }
+    .nav-links a:hover, .nav-links a.active { background:rgba(91,91,214,0.08); color:var(--indigo); }
+    .nav-links a svg { width:14px; height:14px; stroke-width:2; }
+    .nav-status { display:flex; align-items:center; gap:8px; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.2); border-radius:20px; padding:6px 14px; }
+    .status-dot { width:7px; height:7px; background:var(--green); border-radius:50%; animation:pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(16,185,129,0.4)} 50%{opacity:0.7;box-shadow:0 0 0 5px rgba(16,185,129,0)} }
+    .nav-status span { font-size:12px; font-weight:500; color:var(--green); }
+
+    .page { max-width:800px; margin:0 auto; padding:60px 24px 80px; }
+    .page-header { margin-bottom:48px; }
+    .page-tag { display:inline-block; background:rgba(91,91,214,0.08); color:var(--indigo); font-size:12px; font-weight:600; letter-spacing:2px; text-transform:uppercase; padding:5px 14px; border-radius:20px; margin-bottom:14px; }
+    .page-title { font-family:'DM Serif Display',serif; font-size:clamp(30px,4vw,48px); color:var(--text); margin-bottom:8px; }
+    .page-title em { font-style:italic; background:linear-gradient(135deg,var(--indigo),var(--violet)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .page-sub { font-size:15px; color:var(--muted); }
+
+    /* INFO CARDS */
+    .info-card { border-radius:20px; padding:28px; margin-bottom:20px; }
+    .info-card-header { display:flex; align-items:center; gap:14px; margin-bottom:18px; }
+    .info-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .info-icon svg { width:22px; height:22px; stroke-width:1.8; }
+    .info-title { font-family:'DM Serif Display',serif; font-size:20px; color:var(--text); }
+    .info-body { font-size:15px; color:var(--muted); line-height:1.75; }
+    .info-body strong { color:var(--text); font-weight:600; }
+
+    /* FORMULA BOX */
+    .formula-box { background:rgba(91,91,214,0.05); border:1px solid rgba(91,91,214,0.12); border-radius:12px; padding:14px 18px; margin-top:14px; font-size:14px; color:var(--indigo); font-family:monospace; letter-spacing:0.3px; }
+
+    /* TABLE */
+    .info-table { width:100%; border-collapse:collapse; margin-top:4px; }
+    .info-table th, .info-table td { padding:11px 16px; text-align:left; border-bottom:1px solid rgba(91,91,214,0.08); font-size:14px; }
+    .info-table th { font-size:11px; font-weight:600; color:var(--muted); letter-spacing:1.5px; text-transform:uppercase; }
+    .info-table td:first-child { color:var(--muted); font-size:13px; width:40%; }
+    .info-table td:last-child { color:var(--text); font-weight:500; }
+    .info-table tr:last-child td { border-bottom:none; }
+
+    /* TECH PILLS */
+    .tech-grid { display:flex; flex-wrap:wrap; gap:10px; margin-top:4px; }
+    .tech-pill { display:flex; align-items:center; gap:7px; background:rgba(91,91,214,0.07); border:1px solid rgba(91,91,214,0.15); border-radius:10px; padding:8px 14px; font-size:13px; font-weight:500; color:var(--indigo); }
+    .tech-pill svg { width:14px; height:14px; stroke:var(--indigo); stroke-width:2; }
+
+    /* PERF BADGES */
+    .perf-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:4px; }
+    .perf-item { background:rgba(255,255,255,0.6); border:1px solid rgba(91,91,214,0.1); border-radius:12px; padding:14px; text-align:center; }
+    .perf-val { font-family:'DM Serif Display',serif; font-size:26px; background:linear-gradient(135deg,var(--indigo),var(--violet)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .perf-label { font-size:11px; font-weight:600; color:var(--muted); letter-spacing:1px; text-transform:uppercase; margin-top:4px; }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+    .fade-in { animation:fadeUp 0.45s ease forwards; }
+    @media(max-width:600px) { .perf-grid{grid-template-columns:repeat(2,1fr)} }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="wrapper">
+    <nav>
+      <div class="nav-inner glass">
+        <a href="landing.html" class="nav-logo">
+          <div class="nav-logo-icon"><i data-lucide="shield-check"></i></div>
+          <div>
+            <span class="nav-logo-text">SMS Guard</span>
+            <span class="nav-logo-sub">Scam Detection</span>
+          </div>
+        </a>
+        <div class="nav-links">
+          <a href="index.html"><i data-lucide="scan-search"></i> Scanner</a>
+          <a href="dashboard.html"><i data-lucide="bar-chart-2"></i> Dashboard</a>
+          <a href="history.html"><i data-lucide="clock"></i> History</a>
+          <a href="about.html" class="active"><i data-lucide="info"></i> About</a>
+        </div>
+        <div class="nav-status">
+          <div class="status-dot"></div>
+          <span>System Online</span>
+        </div>
+      </div>
+    </nav>
+
+    <div class="page">
+      <div class="page-header fade-in">
+        <div class="page-tag">Project Info</div>
+        <h1 class="page-title">About This <em>System</em></h1>
+        <p class="page-sub">A Final Year University Project on SMS scam detection using machine learning.</p>
+      </div>
+
+      <!-- Overview -->
+      <div class="info-card glass fade-in">
+        <div class="info-card-header">
+          <div class="info-icon" style="background:rgba(91,91,214,0.1)"><i data-lucide="shield" style="stroke:var(--indigo)"></i></div>
+          <h2 class="info-title">Project Overview</h2>
+        </div>
+        <p class="info-body">
+          <strong>SMS Scam Detection Using Naive Bayes</strong> is a Final Year University Project demonstrating
+          how machine learning can automatically detect SMS scam messages with
+          <strong>97% accuracy</strong> using the Multinomial Naive Bayes algorithm.
+          The system was trained on 5,572 real SMS messages from the UCI SMS Spam Collection dataset.
+        </p>
+      </div>
+
+      <!-- How Naive Bayes Works -->
+      <div class="info-card glass fade-in">
+        <div class="info-card-header">
+          <div class="info-icon" style="background:rgba(139,92,246,0.1)"><i data-lucide="cpu" style="stroke:var(--violet)"></i></div>
+          <h2 class="info-title">How Naive Bayes Works</h2>
+        </div>
+        <p class="info-body">
+          Naive Bayes is a probabilistic classifier based on <strong>Bayes Theorem</strong>.
+          It calculates the probability that a message is spam or ham given the words it contains.
+          The "naive" assumption is that each word is <strong>independent</strong> of all others.
+          Despite this simplification, it performs remarkably well on text classification tasks.
+        </p>
+        <div class="formula-box">
+          P(Spam | words) ∝ P(Spam) × P(word₁ | Spam) × P(word₂ | Spam) × ...
+        </div>
+      </div>
+
+      <!-- Dataset -->
+      <div class="info-card glass fade-in">
+        <div class="info-card-header">
+          <div class="info-icon" style="background:rgba(16,185,129,0.1)"><i data-lucide="database" style="stroke:var(--green)"></i></div>
+          <h2 class="info-title">Dataset</h2>
+        </div>
+        <table class="info-table">
+          <tbody>
+            <tr><td>Name</td><td>SMS Spam Collection Dataset</td></tr>
+            <tr><td>Source</td><td>UCI Machine Learning Repository</td></tr>
+            <tr><td>Total Messages</td><td>5,572</td></tr>
+            <tr><td>Legitimate (Ham)</td><td>4,825 &nbsp;(86.6%)</td></tr>
+            <tr><td>Spam</td><td>747 &nbsp;(13.4%)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Tech Stack -->
+      <div class="info-card glass fade-in">
+        <div class="info-card-header">
+          <div class="info-icon" style="background:rgba(56,189,248,0.1)"><i data-lucide="layers" style="stroke:#38bdf8"></i></div>
+          <h2 class="info-title">Technologies Used</h2>
+        </div>
+        <div class="tech-grid">
+          <div class="tech-pill"><i data-lucide="code-2"></i> Python 3</div>
+          <div class="tech-pill"><i data-lucide="server"></i> Flask API</div>
+          <div class="tech-pill"><i data-lucide="brain"></i> scikit-learn</div>
+          <div class="tech-pill"><i data-lucide="type"></i> NLTK</div>
+          <div class="tech-pill"><i data-lucide="layout"></i> HTML / CSS</div>
+          <div class="tech-pill"><i data-lucide="bar-chart-2"></i> Chart.js</div>
+          <div class="tech-pill"><i data-lucide="save"></i> joblib</div>
+          <div class="tech-pill"><i data-lucide="table"></i> pandas</div>
+        </div>
+      </div>
+
+      <!-- Performance -->
+      <div class="info-card glass fade-in">
+        <div class="info-card-header">
+          <div class="info-icon" style="background:rgba(91,91,214,0.1)"><i data-lucide="trending-up" style="stroke:var(--indigo)"></i></div>
+          <h2 class="info-title">Model Performance</h2>
+        </div>
+        <div class="perf-grid">
+          <div class="perf-item"><p class="perf-val">97%</p><p class="perf-label">Accuracy</p></div>
+          <div class="perf-item"><p class="perf-val">98%</p><p class="perf-label">Ham F1</p></div>
+          <div class="perf-item"><p class="perf-val">86%</p><p class="perf-label">Spam F1</p></div>
+          <div class="perf-item"><p class="perf-val">99%</p><p class="perf-label">Spam Precision</p></div>
+          <div class="perf-item"><p class="perf-val">76%</p><p class="perf-label">Spam Recall</p></div>
+          <div class="perf-item"><p class="perf-val">100%</p><p class="perf-label">Ham Recall</p></div>
+        </div>
+      </div>
+
+      <!-- Scope -->
+      <div class="info-card glass fade-in">
+        <div class="info-card-header">
+          <div class="info-icon" style="background:rgba(236,72,153,0.1)"><i data-lucide="message-square" style="stroke:#ec4899"></i></div>
+          <h2 class="info-title">Scope</h2>
+        </div>
+        <p class="info-body">
+          This system focuses on <strong>SMS-based communication</strong>.
+          The model was trained specifically on SMS messages and is best suited for
+          short text messages typical of the SMS format.
+          It is not designed for email, social media, or long-form content.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>lucide.createIcons();</script>
+</body>
+</html>

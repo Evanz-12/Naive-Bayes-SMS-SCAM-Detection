@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>History · SMS Guard</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --indigo: #5b5bd6; --violet: #8b5cf6; --green: #10b981; --red: #ef4444;
+      --text: #1c1c2e; --muted: #64748b;
+      --glass: rgba(255,255,255,0.55); --glass-border: rgba(255,255,255,0.75);
+    }
+    body { font-family: 'Outfit', sans-serif; background: #f5f3ff; color: var(--text); min-height: 100vh; overflow-x: hidden; }
+    .bg-mesh { position:fixed; inset:0; z-index:0; pointer-events:none; background: radial-gradient(ellipse 80% 60% at 15% -10%, rgba(139,92,246,0.22) 0%, transparent 60%), radial-gradient(ellipse 60% 50% at 85% 10%, rgba(56,189,248,0.18) 0%, transparent 55%), radial-gradient(ellipse 70% 60% at 50% 100%, rgba(91,91,214,0.15) 0%, transparent 60%), #f5f3ff; }
+    .orb { position:fixed; border-radius:50%; filter:blur(70px); opacity:0.45; pointer-events:none; animation:drift 12s ease-in-out infinite alternate; }
+    .orb-1 { width:500px; height:500px; background:radial-gradient(circle,rgba(139,92,246,0.3),transparent 70%); top:-120px; left:-100px; animation-duration:14s; }
+    .orb-2 { width:350px; height:350px; background:radial-gradient(circle,rgba(56,189,248,0.25),transparent 70%); top:10%; right:-80px; animation-duration:10s; animation-delay:-4s; }
+    @keyframes drift { from{transform:translate(0,0) scale(1)} to{transform:translate(25px,18px) scale(1.04)} }
+    .glass { background:var(--glass); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); border:1px solid var(--glass-border); box-shadow:0 4px 24px rgba(91,91,214,0.08),inset 0 1px 0 rgba(255,255,255,0.6); }
+    .wrapper { position:relative; z-index:1; }
+
+    nav { position:sticky; top:16px; z-index:100; max-width:1100px; margin:16px auto 0; padding:0 20px; }
+    .nav-inner { display:flex; align-items:center; justify-content:space-between; padding:14px 24px; border-radius:18px; }
+    .nav-logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
+    .nav-logo-icon { width:38px; height:38px; background:linear-gradient(135deg,var(--indigo),var(--violet)); border-radius:10px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(91,91,214,0.35); }
+    .nav-logo-icon svg { width:20px; height:20px; stroke:white; stroke-width:2; }
+    .nav-logo-text { font-family:'DM Serif Display',serif; font-size:20px; color:var(--text); }
+    .nav-logo-sub { font-size:10px; color:var(--muted); letter-spacing:1.5px; text-transform:uppercase; display:block; margin-top:-2px; }
+    .nav-links { display:flex; gap:4px; }
+    .nav-links a { display:flex; align-items:center; gap:6px; padding:8px 16px; border-radius:10px; font-size:14px; font-weight:500; color:var(--muted); text-decoration:none; transition:all 0.2s; }
+    .nav-links a:hover, .nav-links a.active { background:rgba(91,91,214,0.08); color:var(--indigo); }
+    .nav-links a svg { width:14px; height:14px; stroke-width:2; }
+    .nav-status { display:flex; align-items:center; gap:8px; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.2); border-radius:20px; padding:6px 14px; }
+    .status-dot { width:7px; height:7px; background:var(--green); border-radius:50%; animation:pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(16,185,129,0.4)} 50%{opacity:0.7;box-shadow:0 0 0 5px rgba(16,185,129,0)} }
+    .nav-status span { font-size:12px; font-weight:500; color:var(--green); }
+
+    .page { max-width:1000px; margin:0 auto; padding:60px 24px 80px; }
+    .page-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:40px; flex-wrap:wrap; gap:16px; }
+    .page-tag { display:inline-block; background:rgba(91,91,214,0.08); color:var(--indigo); font-size:12px; font-weight:600; letter-spacing:2px; text-transform:uppercase; padding:5px 14px; border-radius:20px; margin-bottom:14px; }
+    .page-title { font-family:'DM Serif Display',serif; font-size:clamp(30px,4vw,48px); color:var(--text); margin-bottom:8px; }
+    .page-title em { font-style:italic; background:linear-gradient(135deg,var(--indigo),var(--violet)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .page-sub { font-size:15px; color:var(--muted); }
+
+    .btn-danger { display:flex; align-items:center; gap:8px; padding:10px 20px; background:rgba(239,68,68,0.06); color:var(--red); border:1.5px solid rgba(239,68,68,0.2); border-radius:12px; font-size:14px; font-weight:500; font-family:'Outfit',sans-serif; cursor:pointer; transition:all 0.2s; }
+    .btn-danger:hover { background:rgba(239,68,68,0.12); border-color:rgba(239,68,68,0.4); }
+    .btn-danger svg { width:14px; height:14px; stroke:var(--red); stroke-width:2; }
+
+    .summary-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:32px; }
+    .summary-card { border-radius:18px; padding:22px 20px; transition:transform 0.25s; }
+    .summary-card:hover { transform:translateY(-3px); }
+    .summary-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; margin-bottom:12px; }
+    .summary-icon svg { width:18px; height:18px; stroke-width:2; }
+    .summary-label { font-size:12px; font-weight:600; color:var(--muted); letter-spacing:1px; text-transform:uppercase; margin-bottom:4px; }
+    .summary-value { font-family:'DM Serif Display',serif; font-size:34px; line-height:1; }
+
+    .table-card { border-radius:20px; overflow:hidden; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; }
+    thead tr { border-bottom:1px solid rgba(91,91,214,0.1); }
+    thead th { padding:14px 20px; text-align:left; font-size:11px; font-weight:600; color:var(--muted); letter-spacing:1.5px; text-transform:uppercase; background:rgba(255,255,255,0.4); }
+    tbody tr { border-bottom:1px solid rgba(91,91,214,0.06); transition:background 0.15s; }
+    tbody tr:hover { background:rgba(91,91,214,0.03) !important; }
+    tbody td { padding:14px 20px; font-size:14px; }
+    .badge { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:20px; font-size:12px; font-weight:600; }
+    .badge-spam { background:rgba(239,68,68,0.1); color:var(--red); border:1px solid rgba(239,68,68,0.2); }
+    .badge-ham  { background:rgba(16,185,129,0.1); color:var(--green); border:1px solid rgba(16,185,129,0.2); }
+    .badge svg { width:11px; height:11px; stroke-width:2.5; }
+
+    .empty-state { text-align:center; padding:64px 24px; }
+    .empty-icon { width:64px; height:64px; background:rgba(91,91,214,0.08); border-radius:20px; display:flex; align-items:center; justify-content:center; margin:0 auto 20px; }
+    .empty-icon svg { width:30px; height:30px; stroke:var(--indigo); stroke-width:1.5; }
+    .empty-title { font-family:'DM Serif Display',serif; font-size:22px; color:var(--text); margin-bottom:8px; }
+    .empty-sub { font-size:14px; color:var(--muted); }
+    .empty-link { display:inline-flex; align-items:center; gap:7px; margin-top:20px; padding:10px 22px; background:linear-gradient(135deg,var(--indigo),var(--violet)); color:white; text-decoration:none; border-radius:12px; font-size:14px; font-weight:600; }
+    .empty-link svg { width:14px; height:14px; stroke:white; stroke-width:2.5; }
+
+    .refresh-note { font-size:12px; color:var(--muted); margin-top:16px; display:flex; align-items:center; gap:6px; }
+    .refresh-note svg { width:12px; height:12px; stroke:var(--muted); }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+    .fade-in { animation:fadeUp 0.4s ease forwards; }
+    @media(max-width:600px) { .summary-grid{grid-template-columns:1fr 1fr} }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="wrapper">
+    <nav>
+      <div class="nav-inner glass">
+        <a href="landing.html" class="nav-logo">
+          <div class="nav-logo-icon"><i data-lucide="shield-check"></i></div>
+          <div>
+            <span class="nav-logo-text">SMS Guard</span>
+            <span class="nav-logo-sub">Scam Detection</span>
+          </div>
+        </a>
+        <div class="nav-links">
+          <a href="index.html"><i data-lucide="scan-search"></i> Scanner</a>
+          <a href="dashboard.html"><i data-lucide="bar-chart-2"></i> Dashboard</a>
+          <a href="history.html" class="active"><i data-lucide="clock"></i> History</a>
+          <a href="about.html"><i data-lucide="info"></i> About</a>
+        </div>
+        <div class="nav-status">
+          <div class="status-dot"></div>
+          <span id="refreshStatus">System Online</span>
+        </div>
+      </div>
+    </nav>
+
+    <div class="page">
+      <div class="page-top fade-in">
+        <div>
+          <div class="page-tag">Session Log</div>
+          <h1 class="page-title">Scan <em>History</em></h1>
+          <p class="page-sub">All messages analyzed during this session.</p>
+        </div>
+        <button class="btn-danger" onclick="clearHistory()">
+          <i data-lucide="trash-2"></i> Clear History
+        </button>
+      </div>
+
+      <div class="summary-grid fade-in">
+        <div class="summary-card glass">
+          <div class="summary-icon" style="background:rgba(91,91,214,0.1)"><i data-lucide="scan-search" style="stroke:var(--indigo)"></i></div>
+          <p class="summary-label">Total Scanned</p>
+          <p class="summary-value" id="totalCount" style="background:linear-gradient(135deg,var(--indigo),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">0</p>
+        </div>
+        <div class="summary-card glass">
+          <div class="summary-icon" style="background:rgba(239,68,68,0.1)"><i data-lucide="alert-triangle" style="stroke:var(--red)"></i></div>
+          <p class="summary-label">Threats Found</p>
+          <p class="summary-value" id="spamCount" style="color:var(--red)">0</p>
+        </div>
+        <div class="summary-card glass">
+          <div class="summary-icon" style="background:rgba(16,185,129,0.1)"><i data-lucide="shield-check" style="stroke:var(--green)"></i></div>
+          <p class="summary-label">Clean Messages</p>
+          <p class="summary-value" id="hamCount" style="color:var(--green)">0</p>
+        </div>
+      </div>
+
+      <div class="table-card glass fade-in">
+        <div id="emptyState" class="empty-state" style="display:none">
+          <div class="empty-icon"><i data-lucide="inbox"></i></div>
+          <p class="empty-title">No scan records yet</p>
+          <p class="empty-sub">Go to the scanner and analyze a message to see results here.</p>
+          <a href="index.html" class="empty-link"><i data-lucide="scan-search"></i> Open Scanner</a>
+        </div>
+        <div id="tableWrapper" style="display:none">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Message Preview</th>
+                  <th>Verdict</th>
+                  <th>Confidence</th>
+                  <th>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <p class="refresh-note fade-in"><i data-lucide="refresh-cw"></i> Auto-refreshes every 10 seconds</p>
+    </div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:5000';
+
+    async function loadHistory() {
+      try {
+        const res  = await fetch(`${API}/history`);
+        const data = await res.json();
+
+        const total = data.count;
+        const spam  = data.history.filter(h => h.prediction === 'spam').length;
+        const ham   = total - spam;
+
+        document.getElementById('totalCount').textContent = total;
+        document.getElementById('spamCount').textContent  = spam;
+        document.getElementById('hamCount').textContent   = ham;
+
+        const empty   = document.getElementById('emptyState');
+        const wrapper = document.getElementById('tableWrapper');
+        const tbody   = document.getElementById('historyTableBody');
+
+        if (total === 0) {
+          empty.style.display   = 'block';
+          wrapper.style.display = 'none';
+        } else {
+          empty.style.display   = 'none';
+          wrapper.style.display = 'block';
+          tbody.innerHTML = data.history.map((item, i) => {
+            const isSpam = item.prediction === 'spam';
+            return `
+              <tr style="background:${isSpam ? 'rgba(254,242,242,0.4)' : 'rgba(240,253,244,0.3)'}">
+                <td style="color:var(--muted);font-size:13px">${i + 1}</td>
+                <td style="max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)">${item.message_preview}</td>
+                <td>
+                  <span class="badge ${isSpam ? 'badge-spam' : 'badge-ham'}">
+                    <i data-lucide="${isSpam ? 'alert-triangle' : 'shield-check'}"></i>
+                    ${isSpam ? 'Scam' : 'Clean'}
+                  </span>
+                </td>
+                <td style="font-weight:600;color:${isSpam ? 'var(--red)' : 'var(--green)'}">${item.confidence}%</td>
+                <td style="color:var(--muted);font-size:13px">${item.timestamp}</td>
+              </tr>`;
+          }).join('');
+          lucide.createIcons();
+        }
+
+        const status = document.getElementById('refreshStatus');
+        status.textContent = 'Refreshed';
+        setTimeout(() => { status.textContent = 'System Online'; }, 1200);
+
+      } catch (err) {
+        document.getElementById('emptyState').style.display   = 'block';
+        document.getElementById('tableWrapper').style.display = 'none';
+        document.getElementById('emptyState').innerHTML = `
+          <div class="empty-icon"><i data-lucide="wifi-off"></i></div>
+          <p class="empty-title">Cannot connect to API</p>
+          <p class="empty-sub">Make sure Flask is running: python api/app.py</p>
+        `;
+        lucide.createIcons();
+      }
+    }
+
+    async function clearHistory() {
+      if (!confirm('Clear all scan history?')) return;
+      try {
+        await fetch(`${API}/history`, { method: 'DELETE' });
+        loadHistory();
+      } catch (err) {
+        alert('Could not connect to API.');
+      }
+    }
+
+    loadHistory();
+    setInterval(loadHistory, 10000);
+  </script>
+  <script>lucide.createIcons();</script>
+</body>
+</html>

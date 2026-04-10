@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Scanner · SMS Guard</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --indigo: #5b5bd6; --violet: #8b5cf6; --green: #10b981; --red: #ef4444;
+      --text: #1c1c2e; --muted: #64748b;
+      --glass: rgba(255,255,255,0.55); --glass-border: rgba(255,255,255,0.75);
+    }
+    body { font-family: 'Outfit', sans-serif; background: #f5f3ff; color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+    .bg-mesh {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 60% at 15% -10%, rgba(139,92,246,0.22) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 85% 10%,  rgba(56,189,248,0.18) 0%, transparent 55%),
+        radial-gradient(ellipse 70% 60% at 50% 100%, rgba(91,91,214,0.15)  0%, transparent 60%),
+        #f5f3ff;
+    }
+    .orb { position: fixed; border-radius: 50%; filter: blur(70px); opacity: 0.45; pointer-events: none; animation: drift 12s ease-in-out infinite alternate; }
+    .orb-1 { width:500px; height:500px; background: radial-gradient(circle, rgba(139,92,246,0.3), transparent 70%); top:-120px; left:-100px; animation-duration:14s; }
+    .orb-2 { width:350px; height:350px; background: radial-gradient(circle, rgba(56,189,248,0.25), transparent 70%); top:10%; right:-80px; animation-duration:10s; animation-delay:-4s; }
+    @keyframes drift { from{transform:translate(0,0) scale(1)} to{transform:translate(25px,18px) scale(1.04)} }
+
+    .glass {
+      background: var(--glass); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 4px 24px rgba(91,91,214,0.08), inset 0 1px 0 rgba(255,255,255,0.6);
+    }
+    .wrapper { position: relative; z-index: 1; }
+
+    /* NAV */
+    nav { position: sticky; top:16px; z-index:100; max-width:1100px; margin:16px auto 0; padding:0 20px; }
+    .nav-inner { display:flex; align-items:center; justify-content:space-between; padding:14px 24px; border-radius:18px; }
+    .nav-logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
+    .nav-logo-icon { width:38px; height:38px; background:linear-gradient(135deg,var(--indigo),var(--violet)); border-radius:10px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(91,91,214,0.35); }
+    .nav-logo-icon svg { width:20px; height:20px; stroke:white; stroke-width:2; }
+    .nav-logo-text { font-family:'DM Serif Display',serif; font-size:20px; color:var(--text); }
+    .nav-logo-sub { font-size:10px; color:var(--muted); letter-spacing:1.5px; text-transform:uppercase; display:block; margin-top:-2px; }
+    .nav-links { display:flex; gap:4px; }
+    .nav-links a { display:flex; align-items:center; gap:6px; padding:8px 16px; border-radius:10px; font-size:14px; font-weight:500; color:var(--muted); text-decoration:none; transition:all 0.2s; }
+    .nav-links a:hover, .nav-links a.active { background:rgba(91,91,214,0.08); color:var(--indigo); }
+    .nav-links a svg { width:14px; height:14px; stroke-width:2; }
+    .nav-status { display:flex; align-items:center; gap:8px; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.2); border-radius:20px; padding:6px 14px; }
+    .status-dot { width:7px; height:7px; background:var(--green); border-radius:50%; animation:pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(16,185,129,0.4)} 50%{opacity:0.7;box-shadow:0 0 0 5px rgba(16,185,129,0)} }
+    .nav-status span { font-size:12px; font-weight:500; color:var(--green); }
+
+    /* PAGE */
+    .page { max-width:760px; margin:0 auto; padding:60px 24px 80px; }
+    .page-header { text-align:center; margin-bottom:48px; }
+    .page-tag { display:inline-block; background:rgba(91,91,214,0.08); color:var(--indigo); font-size:12px; font-weight:600; letter-spacing:2px; text-transform:uppercase; padding:5px 14px; border-radius:20px; margin-bottom:16px; }
+    .page-title { font-family:'DM Serif Display',serif; font-size:clamp(32px,5vw,52px); color:var(--text); margin-bottom:12px; line-height:1.15; }
+    .page-title em { font-style:italic; background:linear-gradient(135deg,var(--indigo),var(--violet)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .page-sub { font-size:16px; color:var(--muted); max-width:480px; margin:0 auto; line-height:1.7; }
+
+    /* SAMPLES */
+    .sample-label { font-size:12px; font-weight:600; color:var(--muted); letter-spacing:1px; text-transform:uppercase; margin-bottom:12px; }
+    .sample-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:28px; }
+    .sample-btn { display:flex; align-items:center; gap:7px; padding:9px 18px; background:rgba(255,255,255,0.7); border:1.5px solid rgba(91,91,214,0.15); border-radius:20px; font-size:13px; font-weight:500; color:var(--muted); cursor:pointer; font-family:'Outfit',sans-serif; transition:all 0.2s; }
+    .sample-btn:hover { border-color:var(--indigo); color:var(--indigo); background:rgba(91,91,214,0.05); }
+    .sample-btn svg { width:13px; height:13px; stroke-width:2; }
+
+    /* INPUT CARD */
+    .input-card { border-radius:24px; padding:32px; margin-bottom:16px; }
+    .input-label { font-size:13px; font-weight:600; color:var(--muted); letter-spacing:1px; text-transform:uppercase; display:block; margin-bottom:12px; }
+    textarea { width:100%; min-height:140px; padding:16px; background:rgba(248,250,252,0.8); border:1.5px solid #e2e8f0; border-radius:14px; font-size:15px; color:var(--text); font-family:'Outfit',sans-serif; resize:vertical; outline:none; transition:border-color 0.2s, box-shadow 0.2s; }
+    textarea:focus { border-color:var(--indigo); box-shadow:0 0 0 3px rgba(91,91,214,0.1); }
+    textarea::placeholder { color:#b0bec5; }
+    .btn-row { display:flex; gap:12px; margin-top:16px; }
+    .btn-primary { flex:1; display:flex; align-items:center; justify-content:center; gap:9px; padding:14px 28px; background:linear-gradient(135deg,var(--indigo),var(--violet)); color:white; border:none; border-radius:14px; font-size:15px; font-weight:600; cursor:pointer; font-family:'Outfit',sans-serif; box-shadow:0 6px 24px rgba(91,91,214,0.35); transition:all 0.25s; }
+    .btn-primary:hover { transform:translateY(-2px); box-shadow:0 10px 32px rgba(91,91,214,0.45); }
+    .btn-primary:disabled { opacity:0.7; cursor:not-allowed; transform:none; }
+    .btn-primary svg { width:16px; height:16px; stroke:white; stroke-width:2.5; }
+    .btn-clear { padding:14px 20px; background:rgba(241,245,249,0.8); color:var(--muted); border:1.5px solid #e2e8f0; border-radius:14px; font-size:15px; font-weight:500; cursor:pointer; font-family:'Outfit',sans-serif; transition:all 0.2s; }
+    .btn-clear:hover { background:rgba(241,245,249,1); }
+
+    /* RESULT */
+    #resultCard { margin-top:20px; border-radius:20px; padding:28px; display:none; }
+    .result-tag { font-size:11px; font-weight:600; letter-spacing:2px; text-transform:uppercase; margin-bottom:10px; }
+    .result-title { font-family:'DM Serif Display',serif; font-size:36px; display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+    .result-title svg { width:30px; height:30px; stroke-width:2; }
+    .result-meta { font-size:13px; font-weight:500; margin-bottom:16px; opacity:0.8; }
+    .result-body { border-radius:12px; padding:16px; font-size:14px; line-height:1.65; }
+    .result-bar-wrap { margin-top:14px; }
+    .result-bar-label { display:flex; justify-content:space-between; font-size:12px; font-weight:600; margin-bottom:6px; }
+    .result-bar-track { height:6px; border-radius:3px; overflow:hidden; }
+    .result-bar-fill { height:100%; border-radius:3px; transition:width 0.8s ease; }
+    .indicators { margin-top:16px; }
+    .indicator-label { font-size:11px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+    .indicator-item { display:flex; align-items:center; gap:8px; font-size:14px; color:#991b1b; margin-bottom:7px; }
+    .indicator-item svg { width:14px; height:14px; flex-shrink:0; stroke:#ef4444; }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+    .fade-in { animation:fadeUp 0.4s ease forwards; }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="wrapper">
+    <nav>
+      <div class="nav-inner glass">
+        <a href="landing.html" class="nav-logo">
+          <div class="nav-logo-icon"><i data-lucide="shield-check"></i></div>
+          <div>
+            <span class="nav-logo-text">SMS Guard</span>
+            <span class="nav-logo-sub">Scam Detection</span>
+          </div>
+        </a>
+        <div class="nav-links">
+          <a href="index.html" class="active"><i data-lucide="scan-search"></i> Scanner</a>
+          <a href="dashboard.html"><i data-lucide="bar-chart-2"></i> Dashboard</a>
+          <a href="history.html"><i data-lucide="clock"></i> History</a>
+          <a href="about.html"><i data-lucide="info"></i> About</a>
+        </div>
+        <div class="nav-status">
+          <div class="status-dot"></div>
+          <span>System Online</span>
+        </div>
+      </div>
+    </nav>
+
+    <div class="page">
+      <div class="page-header">
+        <div class="page-tag">AI Powered</div>
+        <h1 class="page-title">SMS Threat <em>Scanner</em></h1>
+        <p class="page-sub">Paste any SMS message and the Naive Bayes model will instantly classify it as spam or legitimate.</p>
+      </div>
+
+      <p class="sample-label">Try a sample message</p>
+      <div class="sample-row">
+        <button class="sample-btn" onclick="loadSample('spam1')"><i data-lucide="alert-triangle"></i> Spam Example 1</button>
+        <button class="sample-btn" onclick="loadSample('spam2')"><i data-lucide="alert-triangle"></i> Spam Example 2</button>
+        <button class="sample-btn" onclick="loadSample('ham')"><i data-lucide="check-circle-2"></i> Legitimate SMS</button>
+      </div>
+
+      <div class="input-card glass">
+        <label class="input-label">Message to Analyze</label>
+        <textarea id="messageInput" placeholder="Paste or type your SMS message here..."></textarea>
+        <div class="btn-row">
+          <button class="btn-primary" id="analyzeBtn" onclick="analyzeMessage()">
+            <i data-lucide="scan-search"></i> Analyze Message
+          </button>
+          <button class="btn-clear" onclick="document.getElementById('messageInput').value=''">Clear</button>
+        </div>
+      </div>
+
+      <div id="resultCard"></div>
+    </div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:5000';
+
+    const samples = {
+      spam1: "Congratulations! You've won a £1000 prize. Call now to claim your reward!",
+      spam2: "FREE entry in 2 a weekly comp to win FA Cup final tkts! Text FA to 87121 to receive entry question(std txt rate)T&C's apply 08452810075over18's",
+      ham:   "Hey, are we still meeting for lunch tomorrow? Let me know what time works for you."
+    };
+
+    function loadSample(key) {
+      document.getElementById('messageInput').value = samples[key];
+    }
+
+    async function analyzeMessage() {
+      const message = document.getElementById('messageInput').value.trim();
+      if (!message) { alert('Please enter a message to analyze.'); return; }
+
+      const btn = document.getElementById('analyzeBtn');
+      btn.innerHTML = '<i data-lucide="loader-2"></i> Analyzing...';
+      btn.disabled = true;
+      lucide.createIcons();
+
+      try {
+        const response = await fetch(`${API}/predict`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message })
+        });
+        const data = await response.json();
+        displayResult(data);
+      } catch (err) {
+        alert('Cannot connect to API. Make sure Flask is running:\n  python api/app.py');
+      } finally {
+        btn.innerHTML = '<i data-lucide="scan-search"></i> Analyze Message';
+        btn.disabled = false;
+        lucide.createIcons();
+      }
+    }
+
+    function displayResult(data) {
+      const card = document.getElementById('resultCard');
+      const isSpam = data.prediction === 'spam';
+
+      const indicatorsHtml = data.indicators && data.indicators.length > 0 ? `
+        <div class="indicators">
+          <p class="indicator-label">Threat Indicators</p>
+          ${data.indicators.map(i => `
+            <div class="indicator-item">
+              <i data-lucide="alert-circle"></i>
+              <span>${i}</span>
+            </div>`).join('')}
+        </div>` : '';
+
+      card.style.display = 'block';
+      card.className = 'fade-in glass';
+      card.style.borderLeft = `4px solid ${isSpam ? '#ef4444' : '#10b981'}`;
+      card.style.background = isSpam ? 'rgba(254,242,242,0.7)' : 'rgba(240,253,244,0.7)';
+
+      card.innerHTML = `
+        <p class="result-tag" style="color:${isSpam ? '#ef4444' : '#10b981'}">
+          ${isSpam ? 'Threat Detected' : 'Message Clear'}
+        </p>
+        <div class="result-title" style="color:${isSpam ? '#ef4444' : '#10b981'}">
+          <i data-lucide="${isSpam ? 'alert-triangle' : 'shield-check'}"></i>
+          ${isSpam ? 'Scam Detected' : 'Legitimate SMS'}
+        </div>
+        <p class="result-meta" style="color:${isSpam ? '#b91c1c' : '#065f46'}">
+          Confidence: ${data.confidence}% &nbsp;·&nbsp; Threat Level: ${data.threat_level} &nbsp;·&nbsp; ${data.timestamp}
+        </p>
+        <div class="result-body" style="background:${isSpam ? 'rgba(239,68,68,0.07)' : 'rgba(16,185,129,0.07)'}; color:${isSpam ? '#991b1b' : '#065f46'}">
+          ${isSpam
+            ? 'Do <strong>not</strong> click any links, call any numbers, or share personal information from this message.'
+            : 'This message appears to be <strong>legitimate</strong>. No scam indicators were detected by the classifier.'}
+        </div>
+        <div class="result-bar-wrap">
+          <div class="result-bar-label">
+            <span style="color:var(--muted)">Confidence</span>
+            <span style="color:${isSpam ? '#ef4444' : '#10b981'}">${data.confidence}%</span>
+          </div>
+          <div class="result-bar-track" style="background:${isSpam ? '#fecaca' : '#bbf7d0'}">
+            <div class="result-bar-fill" style="width:${data.confidence}%; background:${isSpam ? '#ef4444' : '#10b981'}"></div>
+          </div>
+        </div>
+        ${indicatorsHtml}
+      `;
+      lucide.createIcons();
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    document.getElementById('messageInput').addEventListener('keydown', e => {
+      if (e.ctrlKey && e.key === 'Enter') analyzeMessage();
+    });
+  </script>
+  <script>lucide.createIcons();</script>
+</body>
+</html>

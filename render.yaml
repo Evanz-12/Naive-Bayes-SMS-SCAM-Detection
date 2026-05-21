@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: sms-scam-api
+    runtime: python
+    buildCommand: pip install -r api/requirements.txt
+    startCommand: gunicorn --chdir api app:app --workers 1 --timeout 120 --bind 0.0.0.0:$PORT
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: 3.11.0

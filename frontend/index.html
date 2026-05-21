@@ -4,101 +4,252 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Scanner · SMS Guard</title>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
     :root {
-      --indigo: #5b5bd6; --violet: #8b5cf6; --green: #10b981; --red: #ef4444;
-      --text: #1c1c2e; --muted: #64748b;
-      --glass: rgba(255,255,255,0.55); --glass-border: rgba(255,255,255,0.75);
+      --primary: #5b5bd6;
+      --primary-dark: #3e3eb0;
+      --primary-light: rgba(91,91,214,0.10);
+      --accent: #8b5cf6;
+      --accent-light: rgba(139,92,246,0.10);
+      --success: #059669;
+      --success-light: #D1FAE5;
+      --danger: #DC2626;
+      --danger-light: #FEE2E2;
+      --warning: #D97706;
+      --warning-light: #FEF3C7;
+      --text-primary: #1c1c2e;
+      --text-secondary: #4B5563;
+      --text-muted: #64748b;
+      --border: #E5E9F0;
+      --border-strong: #C8D0DC;
+      --bg: #f5f3ff;
+      --bg-white: #FFFFFF;
+      --glass: rgba(255,255,255,0.65);
+      --glass-border: rgba(255,255,255,0.85);
+      --font-display: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --shadow-xs: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
     }
-    body { font-family: 'Outfit', sans-serif; background: #f5f3ff; color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
 
     .bg-mesh {
       position: fixed; inset: 0; z-index: 0; pointer-events: none;
       background:
-        radial-gradient(ellipse 80% 60% at 15% -10%, rgba(139,92,246,0.22) 0%, transparent 60%),
-        radial-gradient(ellipse 60% 50% at 85% 10%,  rgba(56,189,248,0.18) 0%, transparent 55%),
-        radial-gradient(ellipse 70% 60% at 50% 100%, rgba(91,91,214,0.15)  0%, transparent 60%),
-        #f5f3ff;
+        radial-gradient(ellipse 80% 60% at 15% -10%, rgba(139,92,246,0.20) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 85% 10%, rgba(56,189,248,0.14) 0%, transparent 55%),
+        radial-gradient(ellipse 70% 60% at 50% 100%, rgba(91,91,214,0.12) 0%, transparent 60%),
+        var(--bg);
     }
     .orb { position: fixed; border-radius: 50%; filter: blur(70px); opacity: 0.45; pointer-events: none; animation: drift 12s ease-in-out infinite alternate; }
-    .orb-1 { width:500px; height:500px; background: radial-gradient(circle, rgba(139,92,246,0.3), transparent 70%); top:-120px; left:-100px; animation-duration:14s; }
-    .orb-2 { width:350px; height:350px; background: radial-gradient(circle, rgba(56,189,248,0.25), transparent 70%); top:10%; right:-80px; animation-duration:10s; animation-delay:-4s; }
-    @keyframes drift { from{transform:translate(0,0) scale(1)} to{transform:translate(25px,18px) scale(1.04)} }
+    .orb-1 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(139,92,246,0.30), transparent 70%); top: -120px; left: -100px; animation-duration: 14s; }
+    .orb-2 { width: 350px; height: 350px; background: radial-gradient(circle, rgba(56,189,248,0.22), transparent 70%); top: 10%; right: -80px; animation-duration: 10s; animation-delay: -4s; }
+    @keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(25px,18px) scale(1.04); } }
 
     .glass {
-      background: var(--glass); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      background: var(--glass);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
       border: 1px solid var(--glass-border);
-      box-shadow: 0 4px 24px rgba(91,91,214,0.08), inset 0 1px 0 rgba(255,255,255,0.6);
+      box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255,255,255,0.6);
     }
     .wrapper { position: relative; z-index: 1; }
 
     /* NAV */
-    nav { position: sticky; top:16px; z-index:100; max-width:1100px; margin:16px auto 0; padding:0 20px; }
-    .nav-inner { display:flex; align-items:center; justify-content:space-between; padding:14px 24px; border-radius:18px; }
-    .nav-logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
-    .nav-logo-icon { width:38px; height:38px; background:linear-gradient(135deg,var(--indigo),var(--violet)); border-radius:10px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(91,91,214,0.35); }
-    .nav-logo-icon svg { width:20px; height:20px; stroke:white; stroke-width:2; }
-    .nav-logo-text { font-family:'DM Serif Display',serif; font-size:20px; color:var(--text); }
-    .nav-logo-sub { font-size:10px; color:var(--muted); letter-spacing:1.5px; text-transform:uppercase; display:block; margin-top:-2px; }
-    .nav-links { display:flex; gap:4px; }
-    .nav-links a { display:flex; align-items:center; gap:6px; padding:8px 16px; border-radius:10px; font-size:14px; font-weight:500; color:var(--muted); text-decoration:none; transition:all 0.2s; }
-    .nav-links a:hover, .nav-links a.active { background:rgba(91,91,214,0.08); color:var(--indigo); }
-    .nav-links a svg { width:14px; height:14px; stroke-width:2; }
-    .nav-status { display:flex; align-items:center; gap:8px; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.2); border-radius:20px; padding:6px 14px; }
-    .status-dot { width:7px; height:7px; background:var(--green); border-radius:50%; animation:pulse 2s ease-in-out infinite; }
-    @keyframes pulse { 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(16,185,129,0.4)} 50%{opacity:0.7;box-shadow:0 0 0 5px rgba(16,185,129,0)} }
-    .nav-status span { font-size:12px; font-weight:500; color:var(--green); }
+    nav { position: sticky; top: 16px; z-index: 100; max-width: 1100px; margin: 16px auto 0; padding: 0 20px; }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; padding: 12px 22px; border-radius: var(--radius-lg); }
+    .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(91,91,214,0.35);
+    }
+    .nav-logo-icon svg { width: 18px; height: 18px; stroke: white; stroke-width: 2; }
+    .nav-logo-text { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--text-primary); }
+    .nav-logo-sub { font-size: 10px; color: var(--text-muted); letter-spacing: 1.5px; text-transform: uppercase; display: block; margin-top: -2px; }
+    .nav-links { display: flex; gap: 2px; }
+    .nav-links a {
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      font-size: 14px; font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: all 0.2s ease;
+      font-family: var(--font-body);
+    }
+    .nav-links a svg { width: 14px; height: 14px; stroke-width: 2; }
+    .nav-links a:hover, .nav-links a.active { background: var(--primary-light); color: var(--primary); }
+    .nav-status { display: flex; align-items: center; gap: 8px; background: rgba(5,150,105,0.08); border: 1px solid rgba(5,150,105,0.2); border-radius: 20px; padding: 6px 14px; }
+    .status-dot { width: 7px; height: 7px; background: var(--success); border-radius: 50%; animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { opacity:1; box-shadow: 0 0 0 0 rgba(5,150,105,0.4); } 50% { opacity:0.7; box-shadow: 0 0 0 5px rgba(5,150,105,0); } }
+    .nav-status span { font-size: 12px; font-weight: 500; color: var(--success); font-family: var(--font-body); }
 
     /* PAGE */
-    .page { max-width:760px; margin:0 auto; padding:60px 24px 80px; }
-    .page-header { text-align:center; margin-bottom:48px; }
-    .page-tag { display:inline-block; background:rgba(91,91,214,0.08); color:var(--indigo); font-size:12px; font-weight:600; letter-spacing:2px; text-transform:uppercase; padding:5px 14px; border-radius:20px; margin-bottom:16px; }
-    .page-title { font-family:'DM Serif Display',serif; font-size:clamp(32px,5vw,52px); color:var(--text); margin-bottom:12px; line-height:1.15; }
-    .page-title em { font-style:italic; background:linear-gradient(135deg,var(--indigo),var(--violet)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
-    .page-sub { font-size:16px; color:var(--muted); max-width:480px; margin:0 auto; line-height:1.7; }
+    .page { max-width: 760px; margin: 0 auto; padding: 60px 24px 80px; }
+    .page-header { text-align: center; margin-bottom: 48px; }
+    .page-tag {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      padding: 5px 14px; border-radius: 20px;
+      margin-bottom: 16px;
+      font-family: var(--font-body);
+    }
+    .page-title {
+      font-family: var(--font-display);
+      font-size: clamp(30px, 5vw, 48px);
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+      line-height: 1.15;
+      letter-spacing: -0.5px;
+    }
+    .page-title em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .page-sub { font-size: 16px; color: var(--text-muted); max-width: 480px; margin: 0 auto; line-height: 1.7; font-family: var(--font-body); }
 
     /* SAMPLES */
-    .sample-label { font-size:12px; font-weight:600; color:var(--muted); letter-spacing:1px; text-transform:uppercase; margin-bottom:12px; }
-    .sample-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:28px; }
-    .sample-btn { display:flex; align-items:center; gap:7px; padding:9px 18px; background:rgba(255,255,255,0.7); border:1.5px solid rgba(91,91,214,0.15); border-radius:20px; font-size:13px; font-weight:500; color:var(--muted); cursor:pointer; font-family:'Outfit',sans-serif; transition:all 0.2s; }
-    .sample-btn:hover { border-color:var(--indigo); color:var(--indigo); background:rgba(91,91,214,0.05); }
-    .sample-btn svg { width:13px; height:13px; stroke-width:2; }
+    .sample-label { font-size: 11px; font-weight: 700; color: var(--text-muted); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 12px; font-family: var(--font-body); }
+    .sample-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+    .sample-btn {
+      display: flex; align-items: center; gap: 7px;
+      padding: 10px 18px;
+      background: rgba(255,255,255,0.75);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      font-size: 13px; font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: var(--font-body);
+      transition: all 0.2s ease;
+    }
+    .sample-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+    .sample-btn svg { width: 13px; height: 13px; stroke-width: 2; }
 
     /* INPUT CARD */
-    .input-card { border-radius:24px; padding:32px; margin-bottom:16px; }
-    .input-label { font-size:13px; font-weight:600; color:var(--muted); letter-spacing:1px; text-transform:uppercase; display:block; margin-bottom:12px; }
-    textarea { width:100%; min-height:140px; padding:16px; background:rgba(248,250,252,0.8); border:1.5px solid #e2e8f0; border-radius:14px; font-size:15px; color:var(--text); font-family:'Outfit',sans-serif; resize:vertical; outline:none; transition:border-color 0.2s, box-shadow 0.2s; }
-    textarea:focus { border-color:var(--indigo); box-shadow:0 0 0 3px rgba(91,91,214,0.1); }
-    textarea::placeholder { color:#b0bec5; }
-    .btn-row { display:flex; gap:12px; margin-top:16px; }
-    .btn-primary { flex:1; display:flex; align-items:center; justify-content:center; gap:9px; padding:14px 28px; background:linear-gradient(135deg,var(--indigo),var(--violet)); color:white; border:none; border-radius:14px; font-size:15px; font-weight:600; cursor:pointer; font-family:'Outfit',sans-serif; box-shadow:0 6px 24px rgba(91,91,214,0.35); transition:all 0.25s; }
-    .btn-primary:hover { transform:translateY(-2px); box-shadow:0 10px 32px rgba(91,91,214,0.45); }
-    .btn-primary:disabled { opacity:0.7; cursor:not-allowed; transform:none; }
-    .btn-primary svg { width:16px; height:16px; stroke:white; stroke-width:2.5; }
-    .btn-clear { padding:14px 20px; background:rgba(241,245,249,0.8); color:var(--muted); border:1.5px solid #e2e8f0; border-radius:14px; font-size:15px; font-weight:500; cursor:pointer; font-family:'Outfit',sans-serif; transition:all 0.2s; }
-    .btn-clear:hover { background:rgba(241,245,249,1); }
+    .input-card { border-radius: var(--radius-xl); padding: 32px; margin-bottom: 16px; }
+    .input-label {
+      font-size: 13px; font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.5px;
+      display: block; margin-bottom: 10px;
+      font-family: var(--font-body);
+    }
+    textarea {
+      width: 100%; min-height: 140px;
+      padding: 14px 16px;
+      background: rgba(248,250,252,0.85);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      line-height: 1.6;
+    }
+    textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+    textarea::placeholder { color: var(--text-muted); }
+
+    .btn-row { display: flex; gap: 12px; margin-top: 16px; }
+    .btn-primary {
+      flex: 1;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 14px 28px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 15px; font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font-body);
+      box-shadow: 0 6px 24px rgba(91,91,214,0.35);
+      transition: all 0.2s ease;
+      min-height: 48px;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(91,91,214,0.45); background: linear-gradient(135deg, var(--primary-dark), var(--primary)); }
+    .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+    .btn-primary svg { width: 16px; height: 16px; stroke: white; stroke-width: 2.5; }
+
+    .btn-clear {
+      padding: 14px 20px;
+      background: rgba(241,245,249,0.85);
+      color: var(--text-muted);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 15px; font-weight: 500;
+      cursor: pointer;
+      font-family: var(--font-body);
+      transition: all 0.2s ease;
+      min-height: 48px;
+    }
+    .btn-clear:hover { background: rgba(241,245,249,1); border-color: var(--border-strong); color: var(--text-secondary); }
 
     /* RESULT */
-    #resultCard { margin-top:20px; border-radius:20px; padding:28px; display:none; }
-    .result-tag { font-size:11px; font-weight:600; letter-spacing:2px; text-transform:uppercase; margin-bottom:10px; }
-    .result-title { font-family:'DM Serif Display',serif; font-size:36px; display:flex; align-items:center; gap:10px; margin-bottom:10px; }
-    .result-title svg { width:30px; height:30px; stroke-width:2; }
-    .result-meta { font-size:13px; font-weight:500; margin-bottom:16px; opacity:0.8; }
-    .result-body { border-radius:12px; padding:16px; font-size:14px; line-height:1.65; }
-    .result-bar-wrap { margin-top:14px; }
-    .result-bar-label { display:flex; justify-content:space-between; font-size:12px; font-weight:600; margin-bottom:6px; }
-    .result-bar-track { height:6px; border-radius:3px; overflow:hidden; }
-    .result-bar-fill { height:100%; border-radius:3px; transition:width 0.8s ease; }
-    .indicators { margin-top:16px; }
-    .indicator-label { font-size:11px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
-    .indicator-item { display:flex; align-items:center; gap:8px; font-size:14px; color:#991b1b; margin-bottom:7px; }
-    .indicator-item svg { width:14px; height:14px; flex-shrink:0; stroke:#ef4444; }
+    #resultCard { margin-top: 20px; border-radius: var(--radius-xl); padding: 28px; display: none; }
+    .result-tag { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; font-family: var(--font-body); }
+    .result-title { font-family: var(--font-display); font-size: 34px; font-weight: 700; display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .result-title svg { width: 28px; height: 28px; stroke-width: 2.5; }
+    .result-meta { font-size: 13px; font-weight: 500; margin-bottom: 16px; opacity: 0.85; font-family: var(--font-body); }
+    .result-body { border-radius: var(--radius-md); padding: 16px; font-size: 14px; line-height: 1.7; font-family: var(--font-body); }
+    .result-bar-wrap { margin-top: 16px; }
+    .result-bar-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 6px; font-family: var(--font-body); }
+    .result-bar-track { height: 6px; border-radius: 3px; overflow: hidden; }
+    .result-bar-fill { height: 100%; border-radius: 3px; transition: width 0.8s ease; }
+    .indicators { margin-top: 18px; }
+    .indicator-label { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; font-family: var(--font-body); }
+    .indicator-item { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--danger); margin-bottom: 7px; font-family: var(--font-body); }
+    .indicator-item svg { width: 14px; height: 14px; flex-shrink: 0; stroke: var(--danger); }
 
-    @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
-    .fade-in { animation:fadeUp 0.4s ease forwards; }
+    /* HINT */
+    .kbd-hint { text-align: center; font-size: 12px; color: var(--text-muted); margin-top: 12px; font-family: var(--font-body); }
+    .kbd-hint kbd {
+      display: inline-block;
+      background: rgba(255,255,255,0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px 6px;
+      font-size: 11px;
+      font-family: var(--font-body);
+    }
+
+    @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+    .fade-in { animation: fadeUp 0.4s ease forwards; }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .btn-row { flex-direction: column; }
+      .btn-clear { width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -144,15 +295,16 @@
       </div>
 
       <div class="input-card glass">
-        <label class="input-label">Message to Analyze</label>
+        <label class="input-label" for="messageInput">Message to Analyse *</label>
         <textarea id="messageInput" placeholder="Paste or type your SMS message here..."></textarea>
         <div class="btn-row">
           <button class="btn-primary" id="analyzeBtn" onclick="analyzeMessage()">
-            <i data-lucide="scan-search"></i> Analyze Message
+            <i data-lucide="scan-search"></i> Analyse Message
           </button>
           <button class="btn-clear" onclick="document.getElementById('messageInput').value=''">Clear</button>
         </div>
       </div>
+      <p class="kbd-hint">Tip: Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to analyse quickly</p>
 
       <div id="resultCard"></div>
     </div>
@@ -169,14 +321,15 @@
 
     function loadSample(key) {
       document.getElementById('messageInput').value = samples[key];
+      document.getElementById('messageInput').focus();
     }
 
     async function analyzeMessage() {
       const message = document.getElementById('messageInput').value.trim();
-      if (!message) { alert('Please enter a message to analyze.'); return; }
+      if (!message) { alert('Please enter a message to analyse.'); return; }
 
       const btn = document.getElementById('analyzeBtn');
-      btn.innerHTML = '<i data-lucide="loader-2"></i> Analyzing...';
+      btn.innerHTML = '<i data-lucide="loader-2"></i> Analysing...';
       btn.disabled = true;
       lucide.createIcons();
 
@@ -191,7 +344,7 @@
       } catch (err) {
         alert('Cannot connect to API. Make sure Flask is running:\n  python api/app.py');
       } finally {
-        btn.innerHTML = '<i data-lucide="scan-search"></i> Analyze Message';
+        btn.innerHTML = '<i data-lucide="scan-search"></i> Analyse Message';
         btn.disabled = false;
         lucide.createIcons();
       }
@@ -200,6 +353,15 @@
     function displayResult(data) {
       const card = document.getElementById('resultCard');
       const isSpam = data.prediction === 'spam';
+
+      const dangerColor = '#DC2626';
+      const successColor = '#059669';
+      const dangerBg = '#FEE2E2';
+      const successBg = '#D1FAE5';
+      const dangerBodyBg = 'rgba(220,38,38,0.07)';
+      const successBodyBg = 'rgba(5,150,105,0.07)';
+      const dangerBarBg = '#fecaca';
+      const successBarBg = '#bbf7d0';
 
       const indicatorsHtml = data.indicators && data.indicators.length > 0 ? `
         <div class="indicators">
@@ -213,32 +375,32 @@
 
       card.style.display = 'block';
       card.className = 'fade-in glass';
-      card.style.borderLeft = `4px solid ${isSpam ? '#ef4444' : '#10b981'}`;
-      card.style.background = isSpam ? 'rgba(254,242,242,0.7)' : 'rgba(240,253,244,0.7)';
+      card.style.borderLeft = `4px solid ${isSpam ? dangerColor : successColor}`;
+      card.style.background = isSpam ? 'rgba(254,242,242,0.80)' : 'rgba(240,253,244,0.80)';
 
       card.innerHTML = `
-        <p class="result-tag" style="color:${isSpam ? '#ef4444' : '#10b981'}">
+        <p class="result-tag" style="color:${isSpam ? dangerColor : successColor}">
           ${isSpam ? 'Threat Detected' : 'Message Clear'}
         </p>
-        <div class="result-title" style="color:${isSpam ? '#ef4444' : '#10b981'}">
+        <div class="result-title" style="color:${isSpam ? dangerColor : successColor}">
           <i data-lucide="${isSpam ? 'alert-triangle' : 'shield-check'}"></i>
           ${isSpam ? 'Scam Detected' : 'Legitimate SMS'}
         </div>
         <p class="result-meta" style="color:${isSpam ? '#b91c1c' : '#065f46'}">
-          Confidence: ${data.confidence}% &nbsp;·&nbsp; Threat Level: ${data.threat_level} &nbsp;·&nbsp; ${data.timestamp}
+          Confidence: ${data.confidence}% &nbsp;&middot;&nbsp; Threat Level: ${data.threat_level} &nbsp;&middot;&nbsp; ${data.timestamp}
         </p>
-        <div class="result-body" style="background:${isSpam ? 'rgba(239,68,68,0.07)' : 'rgba(16,185,129,0.07)'}; color:${isSpam ? '#991b1b' : '#065f46'}">
+        <div class="result-body" style="background:${isSpam ? dangerBodyBg : successBodyBg}; color:${isSpam ? '#991b1b' : '#065f46'}">
           ${isSpam
             ? 'Do <strong>not</strong> click any links, call any numbers, or share personal information from this message.'
             : 'This message appears to be <strong>legitimate</strong>. No scam indicators were detected by the classifier.'}
         </div>
         <div class="result-bar-wrap">
           <div class="result-bar-label">
-            <span style="color:var(--muted)">Confidence</span>
-            <span style="color:${isSpam ? '#ef4444' : '#10b981'}">${data.confidence}%</span>
+            <span style="color:var(--text-muted)">Confidence</span>
+            <span style="color:${isSpam ? dangerColor : successColor}">${data.confidence}%</span>
           </div>
-          <div class="result-bar-track" style="background:${isSpam ? '#fecaca' : '#bbf7d0'}">
-            <div class="result-bar-fill" style="width:${data.confidence}%; background:${isSpam ? '#ef4444' : '#10b981'}"></div>
+          <div class="result-bar-track" style="background:${isSpam ? dangerBarBg : successBarBg}">
+            <div class="result-bar-fill" style="width:${data.confidence}%; background:${isSpam ? dangerColor : successColor}"></div>
           </div>
         </div>
         ${indicatorsHtml}
@@ -250,7 +412,8 @@
     document.getElementById('messageInput').addEventListener('keydown', e => {
       if (e.ctrlKey && e.key === 'Enter') analyzeMessage();
     });
+
+    lucide.createIcons();
   </script>
-  <script>lucide.createIcons();</script>
 </body>
 </html>

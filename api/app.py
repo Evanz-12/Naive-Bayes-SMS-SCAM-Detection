@@ -144,34 +144,25 @@ def rule_based_boost(message, spam_prob):
 
 def detect_indicators(message):
     """
-    Scan the raw message for common spam pattern indicators.
-
-    Returns:
-        list[str]: Human-readable indicator descriptions
+    Scan the raw message for spam pattern indicators.
+    Keys must match INDICATOR_DEFS in the mobile app exactly.
     """
     indicators = []
     msg = message.lower()
 
     if any(w in msg for w in ['won', 'winner', 'prize', 'reward', 'congratulations']):
-        indicators.append("Contains prize/reward language")
-    if any(w in msg for w in ['urgent', 'immediately', 'expire', 'now', 'limited']):
-        indicators.append("Contains urgency trigger")
-    if any(w in msg for w in ['free', 'cash', '£', '$', 'money', 'claim', 'n500', 'n1,000', 'n75']):
-        indicators.append("Contains financial bait")
-    if re.search(r'\b\d{10,}\b', message):
-        indicators.append("Contains suspicious phone number")
+        indicators.append("Prize / Reward Bait")
+    if any(w in msg for w in ['urgent', 'immediately', 'expire', 'limited time', 'act now']):
+        indicators.append("Urgency Tactics")
+    if any(w in msg for w in ['free', 'cash', '£', '$', 'money', 'claim', 'n500', 'n1,000', 'n75',
+                               'account', 'transfer', 'credit', 'debit', 'bank', 'bvn', 'pin', 'otp']):
+        indicators.append("Financial Bait")
     if re.search(r'https?://|www\.', message):
         has_official = any(d in msg for d in OFFICIAL_BANK_DOMAINS)
         if not has_official:
-            indicators.append("Contains suspicious link")
-    if any(w in msg for w in ['click', 'call', 'reply', 'text', 'verify', 'reverse']):
-        indicators.append("Contains call-to-action trigger")
-    if any(p in msg for p in ['pin', 'bvn', 'otp', 'password']):
-        indicators.append("Contains urgency trigger")
-    if any(b in msg for b in NIGERIAN_BANKS) and re.search(r'https?://|www\.', message):
-        has_official = any(d in msg for d in OFFICIAL_BANK_DOMAINS)
-        if not has_official:
-            indicators.append("Contains suspicious link")
+            indicators.append("Malicious URL")
+    if any(w in msg for w in ['click', 'call', 'reply', 'text', 'verify', 'reverse', 'tap']):
+        indicators.append("CTA Trigger")
 
     return list(set(indicators))
 
